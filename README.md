@@ -5,12 +5,17 @@ server, no API keys, no spending: the whole thing runs on a free GitHub Actions
 runner.
 
 ```
-«فيديو ٨ ثواني أعلن فيه عن ميزة الذاكرة في ريبو»
+«بوستر ٧ ثواني أعلن فيه عن إطلاق ريبو»
         ↓  generator/generate.mjs
 specs/index.json  (template, palette, timing, the Arabic words)
         ↓  npx remotion render
-renders/chat-bubble-1.mp4
+renders/print-poster-1.mp4
 ```
+
+The look is the house style, not a style option: **«مطبعة»** — print, not render.
+Paper, one ink plus a single brass overprint, halftone screen, torn edges, grain,
+a rubber stamp. The rules that keep every video in the same family live in
+[`IDENTITY.md`](IDENTITY.md); read that before adding anything.
 
 ## How it works
 
@@ -18,16 +23,23 @@ renders/chat-bubble-1.mp4
    1080×1920, the Shorts safe area (nothing important in the top 250px or the
    bottom 380px where YouTube draws its own chrome), the brand colours, the
    background, and Cairo loaded with the Arabic subset.
-2. **Templates** (`src/templates.tsx`) decide layout and motion. Four of them:
-   - `brand-reveal` — the mark card, the word rising, typing dots. Announcements.
-   - `feature-line` — kicker, headline lines rising one by one, accent wipe.
-   - `chat-bubble` — the message arrives, then the answer. Chat-shaped topics.
-   - `stat-card` — one big number, one claim. Speed, counts, percentages.
+2. **Templates** decide layout and motion. Two print templates carry the
+   identity (`src/print.tsx`, on top of the shared print parts in
+   `src/paper.tsx`):
+   - `print-poster` — a statement. Up to three words stack one per line, inked
+     once in maroon and once in brass, off-register. Announcements, launches.
+   - `print-ticket` — a number. One figure on a torn ticket with a perforation,
+     a barcode and a serial. Speed, counts, percentages.
+
+   The four earlier screen-style templates (`brand-reveal`, `feature-line`,
+   `chat-bubble`, `stat-card` in `src/templates.tsx`) still render old specs and
+   are reachable with the word «كلاسيك», but they are no longer the default.
 3. **The generator** (`generator/generate.mjs`) reads the request and writes a
-   spec: seconds from "٨ ثواني", topic from the words after "عن", template from
-   the topic (ذاكرة → chat-bubble, سرعة → stat-card, إطلاق → brand-reveal), a
-   palette, and the copy. It is a deterministic reader, not a model: no key, no
-   spend, same request always gives the same video.
+   spec: seconds from "٨ ثواني", topic from the words after "عن", and the
+   template from the shape of the request — a number in it is a claim, so it
+   becomes a ticket; anything else is a statement, so it becomes a poster. It is
+   a deterministic reader, not a model: no key, no spend, same request always
+   gives the same video.
 4. **The workflow** renders every spec in `specs/index.json`, uploads the MP4s
    as artifacts, and commits them back to `renders/`.
 
@@ -48,17 +60,21 @@ npm install && npm run studio     # live preview
 
 ```json
 {
-  "id": "chat-bubble-1",
-  "template": "chat-bubble",
-  "palette": "cream-maroon",
-  "seconds": 8,
+  "id": "print-ticket-2",
+  "template": "print-ticket",
+  "palette": "sand",
+  "seconds": 9,
   "fps": 30,
   "brand": "ريبو",
-  "kicker": "ذاكرة ريبو",
-  "headline": "ميزة الذاكرة",
-  "subline": "يفتكر اللي قلته… من أسبوعين"
+  "kicker": "بالأرقام",
+  "headline": "ريبو بقى أسرع ٣ مرات",
+  "subline": "ردود أسرع… من غير ما تستنى",
+  "stat": {"value": "٣", "label": "أضعاف أسرع"}
 }
 ```
+
+`palette` picks the stock: `maroon-cream` and `sand` are paper with maroon ink,
+`cream-maroon` and `deep-night` are the inverted print.
 
 ## Arabic rules baked in (this is what usually breaks)
 
@@ -71,6 +87,8 @@ npm install && npm run studio     # live preview
 - Line breaks only happen between words, and every template fits its text with
   `layoutText` (in `src/spec.ts`), which picks a font size that fits the box.
   Long text shrinks instead of overflowing.
+- Secondary Arabic text is set at 0.8 opacity or more: Amiri's hairline joins
+  disappear on a light paper below that, and the word starts to look broken.
 
 ## Honest limits
 
