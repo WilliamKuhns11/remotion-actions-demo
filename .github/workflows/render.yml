@@ -83,7 +83,7 @@ jobs:
       - name: Give the renders their sound
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq python3-numpy python3-scipy
+          sudo apt-get install -y -qq python3-numpy python3-scipy ffmpeg
           python3 -c "import numpy, scipy; print('numpy', numpy.__version__, 'scipy', scipy.__version__)"
           python3 sound/design.py
           python3 sound/master.py
