@@ -39,5 +39,17 @@
     "headline": "إطلاق ريبو في بداية ٢٠٢٧",
     "subline": "ذكاء بإحساس بشري",
     "note": "بداية ٢٠٢٧"
+  },
+  {
+    "id": "print-poster-4",
+    "request": "بوستر ٧ ثواني أعلن فيه عن إطلاق ريبو",
+    "template": "print-poster",
+    "palette": "maroon-cream",
+    "seconds": 7,
+    "fps": 30,
+    "brand": "ريبو",
+    "kicker": "قريباً",
+    "headline": "إطلاق ريبو",
+    "subline": "ذكاء بإحساس بشري"
   }
 ]
