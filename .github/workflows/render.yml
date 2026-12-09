@@ -82,7 +82,9 @@ jobs:
 
       - name: Give the renders their sound
         run: |
-          python3 -m pip install --quiet --disable-pip-version-check "numpy==2.2.6" "scipy==1.15.3"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-numpy python3-scipy
+          python3 -c "import numpy, scipy; print('numpy', numpy.__version__, 'scipy', scipy.__version__)"
           python3 sound/design.py
           python3 sound/master.py
           for f in renders/*.mp4; do
@@ -94,7 +96,7 @@ jobs:
             esac
             [ -f "$audio" ] || continue
             echo "::group::mux $(basename "$f")"
-            ffmpeg -y -v error -i "$f" -i "$audio" -map 0:v:0 -map 1:a:0 \
+            ffmpeg -nostdin -y -v error -i "$f" -i "$audio" -map 0:v:0 -map 1:a:0 \
               -c:v copy -c:a aac -b:a 192k -ar 48000 -movflags +faststart -shortest "/tmp/$(basename "$f")"
             mv "/tmp/$(basename "$f")" "$f"
             cp "$f" "out/$(basename "$f")"
