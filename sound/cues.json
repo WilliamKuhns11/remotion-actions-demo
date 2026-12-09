@@ -1,0 +1,28 @@
+{
+ "poster": {
+  "frames": 210,
+  "cues": [
+   {
+    "frame": 0,
+    "cue": "paper moved across the table"
+   },
+   {
+    "frame": 131,
+    "cue": "the hit"
+   }
+  ]
+ },
+ "ticket": {
+  "frames": 270,
+  "cues": [
+   {
+    "frame": 1,
+    "cue": "paper moved across the table"
+   },
+   {
+    "frame": 70,
+    "cue": "the hit"
+   }
+  ]
+ }
+}
