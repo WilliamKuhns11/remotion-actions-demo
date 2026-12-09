@@ -3,12 +3,15 @@ import {Composition, registerRoot} from 'remotion';
 import specs from './specs/index.json';
 import {PALETTES, Spec} from './src/spec';
 import {TEMPLATES} from './src/templates';
+import {PRINT_TEMPLATES} from './src/print';
 
 const COMPONENTS = {
   'brand-reveal': TEMPLATES.BrandReveal,
   'feature-line': TEMPLATES.FeatureLine,
   'chat-bubble': TEMPLATES.ChatBubble,
   'stat-card': TEMPLATES.StatCard,
+  'print-poster': PRINT_TEMPLATES.PrintPoster,
+  'print-ticket': PRINT_TEMPLATES.PrintTicket,
 };
 
 const list = specs as Spec[];
