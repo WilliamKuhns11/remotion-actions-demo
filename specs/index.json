@@ -1,55 +1,18 @@
 [
   {
-    "id": "chat-bubble-1",
-    "request": "فيديو ٨ ثواني أعلن فيه عن ميزة الذاكرة في ريبو",
-    "template": "chat-bubble",
-    "palette": "cream-maroon",
-    "seconds": 8,
-    "fps": 30,
-    "brand": "ريبو",
-    "kicker": "ذاكرة ريبو",
-    "headline": "ميزة الذاكرة",
-    "subline": "يفتكر اللي قلته… من أسبوعين"
-  },
-  {
-    "id": "stat-card-2",
-    "request": "اعمل فيديو ١٠ ثواني يقول إن ريبو بقى أسرع ٣ مرات",
-    "template": "stat-card",
+    "id": "print-ticket-1",
+    "request": "فيديو ٩ ثواني يقول إن ريبو بقى أسرع ٣ مرات",
+    "template": "print-ticket",
     "palette": "sand",
-    "seconds": 10,
+    "seconds": 9,
     "fps": 30,
     "brand": "ريبو",
-    "kicker": "أسرع",
+    "kicker": "بالأرقام",
     "headline": "ريبو بقى أسرع ٣ مرات",
     "subline": "ردود أسرع… من غير ما تستنى",
     "stat": {
       "value": "٣",
       "label": "أضعاف أسرع"
     }
-  },
-  {
-    "id": "brand-reveal-3",
-    "request": "فيديو ٦ ثواني عن إطلاق ريبو في بداية ٢٠٢٧",
-    "template": "brand-reveal",
-    "palette": "maroon-cream",
-    "seconds": 6,
-    "fps": 30,
-    "brand": "ريبو",
-    "kicker": "قريباً",
-    "headline": "إطلاق ريبو في بداية ٢٠٢٧",
-    "subline": "ذكاء بإحساس بشري",
-    "note": "بداية ٢٠٢٧"
-  },
-  {
-    "id": "print-poster-4",
-    "request": "بوستر ٧ ثواني أعلن فيه عن إطلاق ريبو",
-    "template": "print-poster",
-    "palette": "maroon-cream",
-    "seconds": 7,
-    "fps": 30,
-    "brand": "ريبو",
-    "kicker": "قريباً",
-    "headline": "إطلاق ريبو",
-    "subline": "ذكاء بإحساس بشري"
   }
 ]
