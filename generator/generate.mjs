@@ -49,11 +49,18 @@ const KICKERS = {
   general: 'ريبو',
 };
 
+// The print language is the house style now: a statement becomes a poster, a
+// number becomes a ticket. The four earlier screen-style templates stay in the
+// repo for old specs and for anyone who explicitly asks for them.
+const LEGACY_RE = /كلاسيك|القديم|قديمه|القالب القديم|ستايل قديم/;
+
 const DEFAULT_PALETTE = {
   'brand-reveal': 'maroon-cream',
   'feature-line': 'maroon-cream',
   'chat-bubble': 'cream-maroon',
   'stat-card': 'sand',
+  'print-poster': 'maroon-cream',
+  'print-ticket': 'sand',
 };
 
 const pickPalette = (norm, template) => {
@@ -77,11 +84,15 @@ const pickTopic = (raw) => {
     .trim();
   const after = cleaned.match(/(?:عن|بخصوص|حول|يقول إن|يقول ان|ان|إن)\s+(.+)$/);
   let topic = after ? after[1] : cleaned;
-  topic = topic
-    .replace(/\s+في\s+ريبو\s*$/,'')
-    .replace(/\s+ريبو\s*$/,'')
-    .replace(/^(ميزه|ميزة)\s+/,'ميزة ')
-    .trim();
+  // Drop a trailing brand mention only when something is left to say. "إطلاق
+  // ريبو" keeps its brand; "ميزة الذاكرة في ريبو" does not need the tail.
+  const cut = (t, re) => {
+    const next = t.replace(re, '').trim();
+    return next.split(/\s+/).length >= 2 ? next : t;
+  };
+  topic = cut(topic, /\s+في\s+ريبو\s*$/);
+  topic = cut(topic, /\s+ريبو\s*$/);
+  topic = topic.replace(/^(ميزه|ميزة)\s+/, 'ميزة ').trim();
   return topic || cleaned;
 };
 
@@ -114,15 +125,25 @@ export const parseRequest = (request, index = 1) => {
   const norm = fold(request);
   const category = CATEGORIES.find((c) => c.re.test(norm));
   const topic = pickTopic(request);
-  let template = category ? category.template : 'feature-line';
 
-  // A stat card needs a number that came from the request. No number, no claim.
+  // A number in the request is a claim, and a claim gets the ticket. Anything
+  // else is a statement, and a statement gets the poster.
   const stat = pickStat(norm, topic);
-  if (template === 'stat-card' && !stat) template = 'feature-line';
+  const legacy = LEGACY_RE.test(norm);
+  let template = legacy
+    ? (category ? category.template : 'feature-line')
+    : stat
+      ? 'print-ticket'
+      : 'print-poster';
+  if (legacy && template === 'stat-card' && !stat) template = 'feature-line';
 
   const seconds = pickSeconds(norm);
   const palette = pickPalette(norm, template);
   const note = /2027|بدايه/.test(norm) ? 'بداية ٢٠٢٧' : undefined;
+  const kicker =
+    template === 'print-ticket'
+      ? 'بالأرقام'
+      : KICKERS[category ? category.id : 'general'];
 
   return {
     id: `${template}-${index}`,
@@ -132,7 +153,7 @@ export const parseRequest = (request, index = 1) => {
     seconds,
     fps: 30,
     brand: 'ريبو',
-    kicker: KICKERS[category ? category.id : 'general'],
+    kicker,
     headline: topic,
     subline: SUBLINES[category ? category.id : 'general'],
     ...(note ? {note} : {}),
