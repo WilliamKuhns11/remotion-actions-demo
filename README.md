@@ -1,49 +1,83 @@
-# Remotion on GitHub Actions — Arabic motion graphic
+# ريبو موشن — Arabic motion graphics on GitHub Actions
 
-Renders a 6–8 second, 1080×1920 vertical Arabic motion graphic with
-[Remotion](https://remotion.dev) on a free GitHub Actions runner. No local
-install, no server, no API keys. The MP4 comes out twice:
+A request in ordinary Arabic goes in, an MP4 comes out. No local install, no
+server, no API keys, no spending: the whole thing runs on a free GitHub Actions
+runner.
 
-- as a downloadable **artifact** of the workflow run, and
-- committed to `renders/rebo-reveal.mp4`, so it is playable from the repo.
-
-## What it renders
-
-`ReboReveal.tsx` — the Rebo mark on a beige/maroon card, an Arabic tagline,
-a hairline rule and the launch line, with a slow camera drift.
-
-Everything is code: type, colour, timing. Change the strings in
-`ReboReveal.tsx`, push, and a new MP4 is ready in about two minutes.
-
-## Arabic notes (the part that usually breaks)
-
-- The font is loaded with `@remotion/google-fonts/Cairo`, which blocks the
-  frame until the Arabic glyphs are loaded. A bare CI runner has no Arabic
-  font installed, so without this every letter renders as an empty box.
-- Arabic text is set as whole words inside `direction: rtl` blocks. Never
-  animate or style Arabic letter by letter, and never add `letterSpacing`:
-  both break the cursive joins and the word stops being a word.
-- Chrome does the shaping, so the joins and the RTL order come out correct
-  as long as a font that has Arabic glyphs is available at render time.
-
-## Files
-
-| File | What it is |
-| --- | --- |
-| `index.tsx` | Registers the composition (`ReboReveal`, 1080×1920, 30fps, 240 frames) |
-| `ReboReveal.tsx` | The whole animation |
-| `.github/workflows/render.yml` | Install → render → artifact → commit |
-| `package.json` / `package-lock.json` | Pinned Remotion 4.0.549 and React 18 |
-
-## Run it locally (optional)
-
-```bash
-npm ci
-npm run studio     # live preview
-npm run render     # writes out/rebo-reveal.mp4
+```
+«فيديو ٨ ثواني أعلن فيه عن ميزة الذاكرة في ريبو»
+        ↓  generator/generate.mjs
+specs/index.json  (template, palette, timing, the Arabic words)
+        ↓  npx remotion render
+renders/chat-bubble-1.mp4
 ```
 
-## Cost
+## How it works
 
-Public repo + standard `ubuntu-latest` runner: the render is a couple of
-minutes of the free monthly Actions allowance.
+1. **The shell** (`src/Shell.tsx`, `src/fonts.ts`) is fixed for every video:
+   1080×1920, the Shorts safe area (nothing important in the top 250px or the
+   bottom 380px where YouTube draws its own chrome), the brand colours, the
+   background, and Cairo loaded with the Arabic subset.
+2. **Templates** (`src/templates.tsx`) decide layout and motion. Four of them:
+   - `brand-reveal` — the mark card, the word rising, typing dots. Announcements.
+   - `feature-line` — kicker, headline lines rising one by one, accent wipe.
+   - `chat-bubble` — the message arrives, then the answer. Chat-shaped topics.
+   - `stat-card` — one big number, one claim. Speed, counts, percentages.
+3. **The generator** (`generator/generate.mjs`) reads the request and writes a
+   spec: seconds from "٨ ثواني", topic from the words after "عن", template from
+   the topic (ذاكرة → chat-bubble, سرعة → stat-card, إطلاق → brand-reveal), a
+   palette, and the copy. It is a deterministic reader, not a model: no key, no
+   spend, same request always gives the same video.
+4. **The workflow** renders every spec in `specs/index.json`, uploads the MP4s
+   as artifacts, and commits them back to `renders/`.
+
+## Use it
+
+From the Actions tab: **Render motion graphic → Run workflow**, type the request
+in Arabic, run. That is the whole loop. The result lands in the run's artifacts
+and in `renders/`.
+
+Or by hand:
+
+```bash
+node generator/generate.mjs "فيديو ٨ ثواني أعلن فيه عن ميزة الذاكرة في ريبو"
+npm install && npm run studio     # live preview
+```
+
+## The spec
+
+```json
+{
+  "id": "chat-bubble-1",
+  "template": "chat-bubble",
+  "palette": "cream-maroon",
+  "seconds": 8,
+  "fps": 30,
+  "brand": "ريبو",
+  "kicker": "ذاكرة ريبو",
+  "headline": "ميزة الذاكرة",
+  "subline": "يفتكر اللي قلته… من أسبوعين"
+}
+```
+
+## Arabic rules baked in (this is what usually breaks)
+
+- A bare CI runner has no Arabic font, so every letter renders as an empty box.
+  Cairo is loaded through `@remotion/google-fonts`, which blocks the frame until
+  the glyphs exist.
+- Arabic is set as whole words inside `direction: rtl`. Nothing is split, styled
+  or animated letter by letter, and there is no `letterSpacing`: all three break
+  the cursive joins and the word stops being a word.
+- Line breaks only happen between words, and every template fits its text with
+  `layoutText` (in `src/spec.ts`), which picks a font size that fits the box.
+  Long text shrinks instead of overflowing.
+
+## Honest limits
+
+The generator picks a template and fills it with the request's words. It does
+not write copy: the supporting lines come from a small bank of approved Arabic
+lines, and the headline is the topic as the request phrased it. That is a
+deliberate ceiling. An open-ended writer would need a model, a key and a budget,
+and it would still be the part most likely to produce something generic. Adding
+a template (or a line to the bank) is a small, safe change; that is the part
+worth growing.
