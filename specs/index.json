@@ -26,5 +26,18 @@
       "value": "٣",
       "label": "أضعاف أسرع"
     }
+  },
+  {
+    "id": "brand-reveal-3",
+    "request": "فيديو ٦ ثواني عن إطلاق ريبو في بداية ٢٠٢٧",
+    "template": "brand-reveal",
+    "palette": "maroon-cream",
+    "seconds": 6,
+    "fps": 30,
+    "brand": "ريبو",
+    "kicker": "قريباً",
+    "headline": "إطلاق ريبو في بداية ٢٠٢٧",
+    "subline": "ذكاء بإحساس بشري",
+    "note": "بداية ٢٠٢٧"
   }
 ]
