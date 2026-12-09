@@ -1,0 +1,30 @@
+[
+  {
+    "id": "chat-bubble-1",
+    "request": "فيديو ٨ ثواني أعلن فيه عن ميزة الذاكرة في ريبو",
+    "template": "chat-bubble",
+    "palette": "cream-maroon",
+    "seconds": 8,
+    "fps": 30,
+    "brand": "ريبو",
+    "kicker": "ذاكرة ريبو",
+    "headline": "ميزة الذاكرة",
+    "subline": "يفتكر اللي قلته… من أسبوعين"
+  },
+  {
+    "id": "stat-card-2",
+    "request": "اعمل فيديو ١٠ ثواني يقول إن ريبو بقى أسرع ٣ مرات",
+    "template": "stat-card",
+    "palette": "sand",
+    "seconds": 10,
+    "fps": 30,
+    "brand": "ريبو",
+    "kicker": "أسرع",
+    "headline": "ريبو بقى أسرع ٣ مرات",
+    "subline": "ردود أسرع… من غير ما تستنى",
+    "stat": {
+      "value": "٣",
+      "label": "أضعاف أسرع"
+    }
+  }
+]
