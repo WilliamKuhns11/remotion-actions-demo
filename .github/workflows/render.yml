@@ -4,6 +4,15 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      request:
+        description: 'الطلب بالعربي. سيبه فاضي عشان يعيد رسم الموجود.'
+        required: false
+        default: ''
+      append:
+        description: 'ضيف الفيديو الجديد جنب الموجودين'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -30,26 +39,44 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2t64
 
-      - name: Render MP4
+      - name: Turn the Arabic request into a spec
+        if: ${{ inputs.request != '' }}
+        env:
+          REQUEST: ${{ inputs.request }}
+          APPEND: ${{ inputs.append }}
+        run: |
+          if [ "$APPEND" = "true" ]; then
+            node generator/generate.mjs "$REQUEST" --append
+          else
+            node generator/generate.mjs "$REQUEST"
+          fi
+
+      - name: Render every spec
         run: |
           start=$(date +%s)
-          npx remotion render index.tsx ReboReveal out/rebo-reveal.mp4 --gl=swangle --concurrency=2
+          node -e "for (const s of require('./specs/index.json')) console.log(s.id)" > /tmp/ids.txt
+          cat /tmp/ids.txt
+          mkdir -p out renders
+          while read -r id; do
+            echo "::group::render $id"
+            npx remotion render index.tsx "$id" "out/$id.mp4" --gl=swangle --concurrency=2
+            cp "out/$id.mp4" "renders/$id.mp4"
+            echo "::endgroup::"
+          done < /tmp/ids.txt
           echo "Render time: $(( $(date +%s) - start ))s" >> "$GITHUB_STEP_SUMMARY"
           ls -lh out/
 
-      - name: Upload MP4 as artifact
+      - name: Upload MP4s as artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: rebo-reveal-mp4
-          path: out/rebo-reveal.mp4
+          name: rebo-motion-mp4
+          path: out/*.mp4
           retention-days: 14
 
-      - name: Publish the MP4 back into the repo
+      - name: Publish the MP4s and the spec back into the repo
         run: |
-          mkdir -p renders
-          cp out/rebo-reveal.mp4 renders/rebo-reveal.mp4
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add renders/rebo-reveal.mp4
+          git add renders specs/index.json
           git commit -m "chore: publish render [skip ci]" || echo "nothing to commit"
           git push
