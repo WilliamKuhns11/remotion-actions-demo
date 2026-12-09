@@ -107,26 +107,22 @@ export const ReboReveal: React.FC = () => {
               paddingBottom: 0,
             }}
           >
-            <div
-              style={{
-                padding: '0 40px',
-                clipPath: `inset(0% 0% ${(1 - word) * 100}% 0%)`,
-                transform: `translateY(${(1 - word) * 90}px)`,
-              }}
-            >
-              <span
-                style={{
-                  fontFamily,
-                  fontWeight: 900,
-                  fontSize: 300,
-                  lineHeight: 1.05,
-                  color: CREAM,
-                  display: 'block',
-                  direction: 'rtl',
-                }}
-              >
-                ريبو
-              </span>
+            <div style={{overflow: 'hidden', padding: '0 40px'}}>
+              <div style={{transform: `translateY(${(1 - word) * 100}%)`}}>
+                <span
+                  style={{
+                    fontFamily,
+                    fontWeight: 900,
+                    fontSize: 300,
+                    lineHeight: 1.3,
+                    color: CREAM,
+                    display: 'block',
+                    direction: 'rtl',
+                  }}
+                >
+                  ريبو
+                </span>
+              </div>
             </div>
             <div style={{display: 'flex', gap: 20, marginTop: 96}}>
               {dots.map((d, i) => (
