@@ -49,7 +49,11 @@ export const Shell: React.FC<{
           background: `radial-gradient(circle at 24% 12%, ${palette.glow} 0%, rgba(255,255,255,0) 58%)`,
         }}
       />
-      {rings ? <Rings color={palette.muted} frame={frame} /> : null}
+      {rings ? (
+        <div style={{opacity: 0.16}}>
+          <Rings color={palette.muted} frame={frame} />
+        </div>
+      ) : null}
       <AbsoluteFill
         style={{
           paddingTop: SAFE.top,
