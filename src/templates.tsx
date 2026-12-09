@@ -53,33 +53,30 @@ const Headline: React.FC<{
   );
 };
 
-/* 1. Brand reveal: the mark card, word rising, typing dots. Announcements. */
+/* 1. Brand reveal: the mark card, then the message under it. Announcements. */
 export const BrandReveal: React.FC<{spec: Spec; palette: Palette}> = ({spec, palette}) => {
   const {rise} = useBeats();
   const card = rise(0.02, {damping: 17, stiffness: 90, mass: 0.9});
   const word = rise(0.08, {damping: 15, stiffness: 70, mass: 0.8});
-  const sub = rise(0.3, {damping: 20, stiffness: 80});
-  const rule = rise(0.42, {damping: 22, stiffness: 55});
-  const lockup = rise(0.55, {damping: 20, stiffness: 60});
+  const line = rise(0.26, {damping: 18, stiffness: 80});
+  const sub = rise(0.4, {damping: 20, stiffness: 80});
+  const rule = rise(0.5, {damping: 22, stiffness: 55});
+  const lockup = rise(0.6, {damping: 20, stiffness: 60});
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const dots = [0, 1, 2].map((i) => rise(0.22 + i * 0.025, {damping: 15, stiffness: 95}));
+  const dots = [0, 1, 2].map((i) => rise(0.2 + i * 0.025, {damping: 15, stiffness: 95}));
   const pulse = (i: number) => 0.55 + 0.35 * Math.sin((frame / fps) * Math.PI * 1.5 - i * 0.8);
-  const {lines, fontSize} = layoutText(spec.headline, {
-    maxWidth: 600,
-    maxLines: 1,
-    maxSize: 300,
-    minSize: 150,
-  });
+  const mark = layoutText(spec.brand, {maxWidth: 600, maxLines: 1, maxSize: 300, minSize: 140});
+  const head = layoutText(spec.headline, {maxWidth: BOX_W, maxLines: 2, maxSize: 76, minSize: 44});
 
   return (
     <Shell palette={palette}>
       <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
         <div
           style={{
-            width: 760,
-            height: 760,
-            borderRadius: 215,
+            width: 700,
+            height: 700,
+            borderRadius: 200,
             background: palette.accent,
             boxShadow: `0 44px 96px ${palette.bg[1]}`,
             display: 'flex',
@@ -96,7 +93,7 @@ export const BrandReveal: React.FC<{spec: Spec; palette: Palette}> = ({spec, pal
               style={{
                 fontFamily,
                 fontWeight: 900,
-                fontSize,
+                fontSize: mark.fontSize,
                 lineHeight: 1.3,
                 color: palette.onAccent,
                 display: 'block',
@@ -104,10 +101,10 @@ export const BrandReveal: React.FC<{spec: Spec; palette: Palette}> = ({spec, pal
                 whiteSpace: 'nowrap',
               }}
             >
-              {lines[0] ?? ''}
+              {mark.lines[0]}
             </span>
           </MaskLine>
-          <div style={{display: 'flex', gap: 20, marginTop: 40}}>
+          <div style={{display: 'flex', gap: 20, marginTop: 34}}>
             {dots.map((d, i) => (
               <div
                 key={i}
@@ -123,17 +120,29 @@ export const BrandReveal: React.FC<{spec: Spec; palette: Palette}> = ({spec, pal
             ))}
           </div>
         </div>
+
+        <div style={{marginTop: 64, opacity: line, transform: `translateY(${(1 - line) * 30}px)`, textAlign: 'center'}}>
+          {head.lines.map((l, i) => (
+            <div
+              key={i}
+              style={{fontFamily, fontWeight: 900, fontSize: head.fontSize, lineHeight: 1.3, color: palette.ink}}
+            >
+              {l}
+            </div>
+          ))}
+        </div>
+
         {spec.subline ? (
-          <div style={{marginTop: 84, opacity: sub, transform: `translateY(${(1 - sub) * 34}px)`}}>
-            <span style={{fontFamily, fontWeight: 700, fontSize: 76, color: palette.ink, direction: 'rtl'}}>
+          <div style={{marginTop: 34, opacity: sub, transform: `translateY(${(1 - sub) * 24}px)`, textAlign: 'center'}}>
+            <span style={{fontFamily, fontWeight: 700, fontSize: 50, color: palette.muted, direction: 'rtl'}}>
               {spec.subline}
             </span>
           </div>
         ) : null}
         <div
           style={{
-            marginTop: 46,
-            width: 280,
+            marginTop: 50,
+            width: 240,
             height: 3,
             background: palette.accent,
             opacity: 0.4 * rule,
@@ -156,7 +165,7 @@ export const FeatureLine: React.FC<{spec: Spec; palette: Palette}> = ({spec, pal
   const lockup = rise(0.5, {damping: 20, stiffness: 60});
   const {lines, fontSize} = layoutText(spec.headline, {
     maxWidth: BOX_W,
-    maxLines: 2,
+    maxLines: 3,
     maxSize: 150,
     minSize: 84,
   });
@@ -351,6 +360,7 @@ export const StatCard: React.FC<{spec: Spec; palette: Palette}> = ({spec, palett
   const lockup = rise(0.55, {damping: 20, stiffness: 60});
   const stat = spec.stat ?? {value: '', label: spec.headline};
   const fitted = layoutText(stat.value, {maxWidth: 880, maxLines: 1, maxSize: 360, minSize: 110});
+  const labelFit = layoutText(stat.label, {maxWidth: 820, maxLines: 2, maxSize: 84, minSize: 44});
 
   return (
     <Shell palette={palette} rings={false}>
@@ -369,10 +379,15 @@ export const StatCard: React.FC<{spec: Spec; palette: Palette}> = ({spec, palett
         >
           {fitted.lines[0] ?? stat.value}
         </div>
-        <div style={{marginTop: 24, opacity: label, transform: `translateY(${(1 - label) * 24}px)`}}>
-          <span style={{fontFamily, fontWeight: 900, fontSize: 84, color: palette.ink, direction: 'rtl'}}>
-            {stat.label}
-          </span>
+        <div style={{marginTop: 24, opacity: label, transform: `translateY(${(1 - label) * 24}px)`, textAlign: 'center'}}>
+          {labelFit.lines.map((l, i) => (
+            <div
+              key={i}
+              style={{fontFamily, fontWeight: 900, fontSize: labelFit.fontSize, lineHeight: 1.35, color: palette.ink}}
+            >
+              {l}
+            </div>
+          ))}
         </div>
         <div
           style={{
