@@ -1,4 +1,10 @@
-export type TemplateId = 'brand-reveal' | 'feature-line' | 'chat-bubble' | 'stat-card';
+export type TemplateId =
+  | 'brand-reveal'
+  | 'feature-line'
+  | 'chat-bubble'
+  | 'stat-card'
+  | 'print-poster'
+  | 'print-ticket';
 export type PaletteId = 'maroon-cream' | 'cream-maroon' | 'deep-night' | 'sand';
 
 export type Spec = {
@@ -69,7 +75,7 @@ export const CANVAS = {width: 1080, height: 1920};
 const CHAR_EM = 0.68;
 const SPACE_EM = 0.3;
 
-const emWidth = (s: string) =>
+export const emWidth = (s: string) =>
   [...s].reduce((w, ch) => w + (ch === ' ' ? SPACE_EM : CHAR_EM), 0);
 
 /**
